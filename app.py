@@ -1,16 +1,11 @@
 import pickle
-import re
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
-import plotly.graph_objects as go
 import streamlit as st
 from sklearn.metrics import mean_squared_error, r2_score
 
-# -----------------------------------------------------------------------------
-# Настройка страницы
-# -----------------------------------------------------------------------------
 st.set_page_config(
     page_title="Car Price Predictor | ML HW1 Pro",
     layout="wide",
@@ -162,16 +157,16 @@ df_eda = load_eda_data(artifacts["medians"])
 # -----------------------------------------------------------------------------
 # Заголовок и вкладки
 # -----------------------------------------------------------------------------
-st.title("🚗 Сервис оценки стоимости автомобилей")
+st.title("Сервис оценки стоимости автомобилей")
 st.markdown(
-    "Интерактивное приложение на базе модели **RidgeV3** "
+    "Приложение на базе модели **RidgeV3** "
     "(`QuantileTransformer` + `OneHotEncoder` + `TransformedTargetRegressor(log1p)`)."
 )
 
 tab_eda, tab_pred, tab_weights = st.tabs([
-    "📊 EDA и визуализация данных",
-    "🔮 Предсказание стоимости",
-    "⚖️ Веса и интерпретация модели",
+    "EDA и визуализация данных",
+    "Предсказание стоимости",
+    "Веса и интерпретация модели",
 ])
 
 # =============================================================================
@@ -182,8 +177,8 @@ with tab_eda:
 
   col_m1, col_m2, col_m3, col_m4 = st.columns(4)
   col_m1.metric("Объектов в train (без дублей)", f"{len(df_eda):,}")
-  col_m2.metric("Медианная цена", f"₹ {df_eda['selling_price'].median():,.0f}")
-  col_m3.metric("Средняя цена", f"₹ {df_eda['selling_price'].mean():,.0f}")
+  col_m2.metric("Медианная цена", f" {df_eda['selling_price'].median():,.0f}")
+  col_m3.metric("Средняя цена", f" {df_eda['selling_price'].mean():,.0f}")
   col_m4.metric("Уникальных брендов", f"{df_eda['name'].nunique()}")
 
   st.divider()
@@ -204,7 +199,7 @@ with tab_eda:
         nbins=50,
         labels={
             "value": (
-                "log1p(selling_price)" if log_scale else "selling_price (₹)"
+                "log1p(selling_price)" if log_scale else "selling_price ()"
             )
         },
         title=(
@@ -267,7 +262,7 @@ with tab_eda:
         y="name",
         orientation="h",
         text_auto=".3s",
-        labels={"median": "Медианная цена (₹)", "name": "Марка авто"},
+        labels={"median": "Медианная цена ()", "name": "Марка авто"},
         title="Медианная стоимость по брендам (минимум 10 авто в выборке)",
         color="median",
         color_continuous_scale="Blues",
@@ -311,13 +306,13 @@ with tab_pred:
   mode = st.radio(
       "Выберите способ ввода данных:",
       options=[
-          "✍️ Ручной ввод параметров одного автомобиля",
-          "📂 Загрузка CSV-файла",
+          "Ручной ввод параметров одного автомобиля",
+          "Загрузка CSV-файла",
       ],
       horizontal=True,
   )
 
-  if mode == "✍️ Ручной ввод параметров одного автомобиля":
+  if mode == "Ручной ввод параметров одного автомобиля":
     st.markdown("#### Введите характеристики автомобиля")
     ui_cats = artifacts["ui_categories"]
     meds = artifacts["medians"]
@@ -404,7 +399,7 @@ with tab_pred:
         )
 
       submitted = st.form_submit_button(
-          "Рассчитать стоимость 🔮", use_container_width=True
+          "Рассчитать стоимость", use_container_width=True
       )
 
     if submitted:
@@ -427,7 +422,7 @@ with tab_pred:
       X_single = prepare_features_for_model(clean_single, artifacts)
       pred_price = float(artifacts["model"].predict(X_single)[0])
 
-      st.success(f"### 💰 Предсказанная стоимость: **₹ {pred_price:,.0f}**")
+      st.success(f"### Предсказанная стоимость: **{pred_price:,.0f}**")
       st.caption(
           f"Сгенерированные инженерные признаки: "
           f"`power_per_litre` = {X_single['power_per_litre'].iloc[0]:.1f} bhp/L | "
@@ -466,14 +461,14 @@ with tab_pred:
 
         m1, m2, m3 = st.columns(3)
         m1.metric("R² на загруженном файле", f"{r2_val:.4f}")
-        m2.metric("RMSE", f"₹ {rmse_val:,.0f}")
+        m2.metric("RMSE", f"{rmse_val:,.0f}")
         m3.metric("Business Metric (ошибка ≤ 10%)", f"{bm_val * 100:.1f}%")
 
       st.dataframe(result_df.head(20), use_container_width=True)
 
       csv_bytes = result_df.to_csv(index=False).encode("utf-8")
       st.download_button(
-          label="📥 Скачать результаты с предсказаниями (CSV)",
+          label="Скачать результаты с предсказаниями (CSV)",
           data=csv_bytes,
           file_name="cars_predictions.csv",
           mime="text/csv",
